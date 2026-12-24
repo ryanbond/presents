@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>A present for…</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; min-height: 100dvh; padding: 24px;
+    display: grid; place-items: center; text-align: center;
+    background: #14452f; color: #1d2b24;
+    font-family: Georgia, "Times New Roman", serif;
+  }
+  main {
+    width: 100%; max-width: 420px; padding: 56px 28px 48px;
+    background: #fffaf0; border-radius: 14px; border-top: 14px solid #b3202c;
+    overflow-wrap: anywhere;
+  }
+  h1 { margin: 0; font-size: 2.5rem; line-height: 1.15; color: #b3202c; text-wrap: balance; }
+  dl { margin: 0; }
+  dt { font-size: 1.15rem; font-style: italic; color: #4d6157; }
+  dd { margin: 4px 0 32px; font-size: 2.75rem; line-height: 1.15; font-weight: bold; color: #b3202c; }
+  dd:last-of-type { font-size: 2rem; color: #14452f; }
+  p { margin: 0; font-size: 1.25rem; }
+</style>
+</head>
+<body>
+<main id="card" aria-live="polite"></main>
+<script src="christmas.js"></script>
+<script>
+  const card = document.getElementById("card");
+  let shown = "";
+
+  function add(parent, tag, text) {
+    const el = document.createElement(tag);
+    if (text) el.textContent = text;
+    parent.append(el);
+    return el;
+  }
+
+  function render() {
+    const code = location.hash.slice(1);
+    const present = decodePresent(code);
+    const state = !present ? "broken" : isUnlocked(present.year) ? "open" : "locked";
+    if (shown === state + code) return;
+    shown = state + code;
+    card.replaceChildren();
+
+    if (state === "broken") {
+      document.title = "Present not found";
+      add(card, "h1", "This tag didn't scan properly");
+      add(card, "p", "Try scanning the QR code again.").style.marginTop = "16px";
+    } else if (state === "locked") {
+      document.title = LOCKED_MESSAGE;
+      add(card, "h1", LOCKED_MESSAGE);
+    } else {
+      document.title = "Merry Christmas!";
+      const list = add(card, "dl");
+      add(list, "dt", "This present is for");
+      add(list, "dd", present.to);
+      add(list, "dt", "With love from");
+      add(list, "dd", present.from);
+      add(card, "p", "Merry Christmas!");
+    }
+  }
+
+  render();
+  setInterval(render, 1000); // a page left open unlocks itself at midnight
+  addEventListener("hashchange", render);
+</script>
+</body>
+</html>
